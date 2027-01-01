@@ -5,183 +5,196 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DEMMY PDF AUTOMATION</title>
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-
 <style>
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #f3f5fa;
-  color: #172033;
-}
-
-header {
-  background: #101c35;
-  color: white;
-  text-align: center;
-  padding: 28px 15px;
-}
-
-header h1 {
-  margin: 0;
-  font-size: 25px;
-  letter-spacing: 1px;
-}
-
-header p {
-  color: #c7d2e8;
-}
-
-.container {
-  max-width: 650px;
-  margin: 30px auto;
-  padding: 25px;
-  background: white;
-  border-radius: 14px;
-  box-shadow: 0 5px 25px #00000010;
-}
-
-label {
-  display: block;
-  font-weight: bold;
-  margin: 18px 0 8px;
-}
-
-input, textarea {
-  width: 100%;
-  padding: 13px;
-  border: 1px solid #ccd3df;
-  border-radius: 7px;
-  font-size: 15px;
-}
-
-textarea {
-  min-height: 180px;
-  resize: vertical;
-}
-
-button {
-  width: 100%;
-  padding: 15px;
-  margin-top: 22px;
-  border: none;
-  border-radius: 8px;
-  background: #c69b42;
-  color: #101c35;
-  font-size: 16px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-button:hover {
-  background: #dfb75f;
-}
-
-footer {
-  text-align: center;
-  padding: 20px;
-  color: #68748a;
-  font-size: 13px;
-}
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5f9;color:#18243a;font-family:Arial,sans-serif}
+header{background:#101d35;color:white;text-align:center;padding:25px 15px;border-bottom:4px solid #d5aa48}
+header h1{margin:0;color:#e6bd62;font-size:24px}
+header p{margin-bottom:0;color:#ddd}
+main{max-width:850px;margin:25px auto;padding:15px}
+h2{color:#142644}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin:20px 0}
+.tool{background:white;border:1px solid #ddd;border-radius:10px;padding:15px;text-align:center;cursor:pointer;font-weight:bold}
+.tool.active{background:#142644;color:white;border-color:#d5aa48}
+.panel{background:white;padding:20px;border-radius:12px;box-shadow:0 3px 12px #0001}
+label{display:block;font-weight:bold;margin-top:14px}
+input,textarea{width:100%;padding:12px;margin-top:7px;border:1px solid #ccd2dc;border-radius:7px;font-size:15px}
+textarea{min-height:130px;resize:vertical}
+button{background:#142644;color:white;border:0;border-radius:7px;padding:13px 18px;font-weight:bold;cursor:pointer;margin-top:18px}
+button:hover{background:#263e66}
+.gold{background:#c69b39;color:#142644}
+footer{text-align:center;padding:25px;color:#666;font-size:13px}
 </style>
 </head>
-
 <body>
-
 <header>
-  <h1>DEMMY PDF AUTOMATION</h1>
-  <p>Create professional PDF documents instantly.</p>
+<h1>DEMMY PDF AUTOMATION</h1>
+<p>Create professional documents in seconds.</p>
 </header>
 
-<main class="container">
+<main>
+<h2>Choose a PDF Tool</h2>
+<div class="tools">
+<div class="tool active" onclick="choose('cv',this)">CV Maker</div>
+<div class="tool" onclick="choose('invoice',this)">Invoice Maker</div>
+<div class="tool" onclick="choose('letter',this)">Business Letter</div>
+<div class="tool" onclick="choose('receipt',this)">Receipt Maker</div>
+<div class="tool" onclick="choose('quotation',this)">Quotation Maker</div>
+</div>
 
-  <h2>PDF Document Generator</h2>
-  <p>Enter your information below to generate your PDF.</p>
-
-  <label for="customer">Your Name</label>
-  <input id="customer" type="text" placeholder="Enter your name">
-
-  <label for="title">Document Title</label>
-  <input id="title" type="text" placeholder="Enter document title">
-
-  <label for="content">Document Content</label>
-  <textarea id="content" placeholder="Write your document here..."></textarea>
-
-  <button onclick="generatePDF()">
-    Generate & Download PDF
-  </button>
-
+<section class="panel">
+<h2 id="formTitle">CV / Résumé Maker</h2>
+<form id="documentForm">
+<div id="fields"></div>
+<button type="submit" class="gold">Generate & Download PDF</button>
+</form>
+</section>
 </main>
 
 <footer>
-  © 2026 DEMMY PDF AUTOMATION. All rights reserved.
+© 2026 DEMMY PDF AUTOMATION. All rights reserved.
 </footer>
 
 <script>
-function generatePDF() {
+let currentTool = "cv";
 
-  const name = document.getElementById("customer").value.trim();
-  const title = document.getElementById("title").value.trim();
-  const content = document.getElementById("content").value.trim();
-
-  if (!name || !title || !content) {
-    alert("Please fill in all fields before generating your PDF.");
-    return;
-  }
-
-  if (!window.jspdf) {
-    alert("PDF library could not load. Check your internet connection.");
-    return;
-  }
-
-  const { jsPDF } = window.jspdf;
-  const pdf = new jsPDF();
-
-  const pageWidth = pdf.internal.pageSize.getWidth();
-  const margin = 20;
-  const maxWidth = pageWidth - margin * 2;
-
-  pdf.setFont("helvetica", "bold");
-  pdf.setFontSize(19);
-  pdf.text("DEMMY PDF AUTOMATION", margin, 25);
-
-  pdf.setDrawColor(198, 155, 66);
-  pdf.line(margin, 32, pageWidth - margin, 32);
-
-  pdf.setFontSize(17);
-  pdf.text(title, margin, 48, {
-    maxWidth: maxWidth
-  });
-
-  pdf.setFont("helvetica", "normal");
-  pdf.setFontSize(11);
-  pdf.text("Prepared for: " + name, margin, 65);
-  pdf.text("Date: " + new Date().toLocaleDateString(), margin, 73);
-
-  pdf.setFontSize(12);
-
-  const lines = pdf.splitTextToSize(content, maxWidth);
-
-  let y = 90;
-
-  lines.forEach(line => {
-    if (y > 275) {
-      pdf.addPage();
-      y = 20;
-    }
-
-    pdf.text(line, margin, y);
-    y += 7;
-  });
-
-  pdf.save("DEMMY-PDF-" + Date.now() + ".pdf");
+const templates = {
+cv: {
+title:"CV / Résumé Maker",
+fields:[
+["Full Name","text","fullName"],
+["Email Address","email","email"],
+["Phone Number","text","phone"],
+["Location","text","location"],
+["Professional Summary","textarea","summary"],
+["Education","textarea","education"],
+["Work Experience","textarea","experience"],
+["Skills","textarea","skills"]
+]
+},
+invoice:{
+title:"Invoice Maker",
+fields:[
+["Business Name","text","business"],
+["Customer Name","text","customer"],
+["Invoice Number","text","number"],
+["Invoice Date","date","date"],
+["Description of Goods or Services","textarea","description"],
+["Total Amount","text","amount"]
+]
+},
+letter:{
+title:"Business Letter Maker",
+fields:[
+["Your Name / Business","text","sender"],
+["Recipient","text","recipient"],
+["Date","date","date"],
+["Subject","text","subject"],
+["Letter Content","textarea","content"]
+]
+},
+receipt:{
+title:"Receipt Maker",
+fields:[
+["Business Name","text","business"],
+["Customer Name","text","customer"],
+["Receipt Number","text","number"],
+["Payment Date","date","date"],
+["Payment Description","textarea","description"],
+["Amount Paid","text","amount"]
+]
+},
+quotation:{
+title:"Quotation Maker",
+fields:[
+["Business Name","text","business"],
+["Customer Name","text","customer"],
+["Quotation Number","text","number"],
+["Date","date","date"],
+["Goods or Services","textarea","description"],
+["Total Quoted Amount","text","amount"],
+["Validity Period","text","validity"]
+]
 }
-</script>
+};
 
+function choose(type,element){
+currentTool=type;
+document.querySelectorAll(".tool").forEach(t=>t.classList.remove("active"));
+element.classList.add("active");
+renderForm();
+}
+
+function renderForm(){
+const template=templates[currentTool];
+document.getElementById("formTitle").textContent=template.title;
+document.getElementById("fields").innerHTML="";
+template.fields.forEach(field=>{
+const [label,type,id]=field;
+const wrapper=document.createElement("div");
+const caption=document.createElement("label");
+caption.textContent=label;
+const input=document.createElement(type==="textarea"?"textarea":"input");
+if(type!=="textarea") input.type=type;
+input.id=id;
+input.required=true;
+wrapper.appendChild(caption);
+wrapper.appendChild(input);
+document.getElementById("fields").appendChild(wrapper);
+});
+}
+
+document.getElementById("documentForm").addEventListener("submit",function(e){
+e.preventDefault();
+
+if(!window.jspdf){
+alert("PDF library did not load. Check your internet connection and try again.");
+return;
+}
+
+const {jsPDF}=window.jspdf;
+const pdf=new jsPDF();
+const template=templates[currentTool];
+const values=[];
+
+template.fields.forEach(field=>{
+const [label,type,id]=field;
+values.push([label,document.getElementById(id).value]);
+});
+
+pdf.setFillColor(16,29,53);
+pdf.rect(0,0,210,35,"F");
+pdf.setTextColor(230,189,98);
+pdf.setFontSize(19);
+pdf.text("DEMMY PDF AUTOMATION",15,17);
+pdf.setTextColor(255,255,255);
+pdf.setFontSize(11);
+pdf.text(template.title,15,27);
+
+pdf.setTextColor(30,40,55);
+pdf.setFontSize(11);
+let y=50;
+
+values.forEach(([label,value])=>{
+pdf.setFont("helvetica","bold");
+pdf.text(label+":",15,y);
+y+=7;
+pdf.setFont("helvetica","normal");
+const lines=pdf.splitTextToSize(value,175);
+lines.forEach(line=>{
+if(y>275){pdf.addPage();y=20;}
+pdf.text(line,15,y);
+y+=6;
+});
+y+=8;
+});
+
+pdf.save(currentTool+"-demmy-pdf.pdf");
+});
+
+renderForm();
+</script>
 </body>
 </html>
+
